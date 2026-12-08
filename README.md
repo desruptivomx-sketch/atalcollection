@@ -19,6 +19,9 @@ Abre `index.html` (redirige a `html/index.html`). No necesita instalación ni se
 | `datos/` | `catalogo.js` (fichas de las ocho propiedades) y `escenarios.js` (supuestos de los escenarios conservador, base y expansión). |
 | `recursos/fuentes/` | Tipografía Galano Grotesque (regular, semibold y bold). |
 | `recursos/imagenes/` | Logotipo y fotos de cada propiedad, nombradas `<propiedad>-<n>.webp`. |
+| `DESIGN.md` | Sistema de diseño: color, tipografía, componentes y estados. |
+| `CLAUDE.md`, `AGENTS.md` | Instrucciones para agentes de código. |
+| `.claude/skills/` | Skills de diseño: `desruptivo-design` (propia) y `frontend-design` (Anthropic). |
 
 ## Secciones del portal
 
