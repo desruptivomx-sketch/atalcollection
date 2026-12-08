@@ -57,8 +57,11 @@ Dos diferencias respecto al archivo único:
 - La "copia HTML" del menú Datos ya no es autosuficiente: guarda los supuestos, pero carga estilos, fotos y código desde el sitio publicado.
 - `css/estilos.css` y `js/app.js` conservan el formato compacto del original.
 
+## Licencias
+
+La tipografía Galano Grotesque y las fotos de las propiedades se usan con licencia.
+
 ## Pendientes
 
 - Dar formato legible a `css/estilos.css` y dividir `js/app.js` por módulos (modelo, vistas, formularios).
-- Confirmar licencias de la tipografía y de las fotos de terceros antes de difundir el sitio.
 - Documentar aquí el contexto de negocio conforme se vaya definiendo.
