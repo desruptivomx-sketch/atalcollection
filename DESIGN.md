@@ -82,6 +82,15 @@ Antes de crear un componente, revisa si alguno de estos ya resuelve el caso.
 - Deshabilitado: los campos conservan tinta completa sobre fondo papel (modo ejecutivo, solo lectura).
 - Error: `.call.bad` con el motivo concreto. Vacío o sin dato: raya larga (`—`).
 
+## Comportamiento
+
+- Al cambiar escenario, año o sedes, la vista conserva los desplegables abiertos y el foco del teclado.
+- El modo edición se anuncia con una franja café arriba y un aviso en la barra de filtros.
+- El cajón se cierra con Escape, con Cancelar o con un clic fuera.
+- Las tablas de 40 renglones o más se desplazan dentro de su caja con el encabezado fijo.
+- Las acciones que borran datos se confirman en la página: el botón cambia a "Confirmar…" y pide un segundo clic.
+- Cada vista pone su nombre en el título de la pestaña del navegador.
+
 ## Adaptación
 
 - Hasta 990px: navegación en renglón propio, tarjetas en 2 columnas, paneles en 1.

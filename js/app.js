@@ -330,14 +330,34 @@ const preset=()=>Object.keys(presets).find(k=>JSON.stringify(Object.entries(db.s
 let editing=false,page,id,tab,sortKey='cash',ascending=false,focus='tamchen',stress={},decisionTab='prioridad';
 const sisters=['tixnuc','cuzumal','tacubaya'];
 const app=$('app'),drawer=$('drawer');
+const sections={resumen:'Resumen',propiedades:'Propiedades',plataforma:'Plataforma',decisiones:'Decisiones'};
+let lastView='';
+// Recuerda qué desplegables estaban abiertos y qué control tenía el foco, para no perderlos al redibujar.
+function snapshot(){
+  const folds=new Map([...app.querySelectorAll('details>summary')].map(x=>[x.firstChild?.textContent,x.parentElement.open]));
+  const el=document.activeElement,d=el?.dataset;
+  const q=!el||el===document.body||drawer.contains(el)?'':d.control?`[data-control="${d.control}"]`:d.site?`[data-site="${d.site}"]`:d.month?`[data-month="${d.month}"]`:d.act?`[data-act="${d.act}"][data-arg="${CSS.escape(d.arg||'')}"]`:el.matches('a[href^="#"]')?`a[href="${CSS.escape(el.getAttribute('href'))}"]`:'';
+  return {folds,q,view:lastView};
+}
+function restore(state){
+  if(state.view===lastView)for(const x of app.querySelectorAll('details>summary')){const was=state.folds.get(x.firstChild?.textContent);if(was!==undefined)x.parentElement.open=was}
+  if(state.q)try{document.querySelector(state.q)?.focus({preventScroll:true})}catch{}
+}
 function render(){
+  const state=snapshot();
   const parts=location.hash.slice(1).split('/');
   page=parts[0]||'resumen';id=Object.hasOwn(props,parts[1])?parts[1]:'';tab=parts[2]||'general';
-  $('nav').innerHTML=Object.entries({resumen:'Resumen',propiedades:'Propiedades',plataforma:'Plataforma',decisiones:'Decisiones'}).map(([k,v])=>`<a class="${page===k?'on':''}" href="#${k}">${v}</a>`).join('');
-  $('mode').textContent=editing?'Edición · salir':'Ejecutivo · editar';
+  if(!Object.hasOwn(sections,page))page='resumen';
+  $('nav').innerHTML=Object.entries(sections).map(([k,v])=>`<a class="${page===k?'on':''}" ${page===k?'aria-current="page"':''} href="#${k}">${v}</a>`).join('');
+  $('mode').textContent=editing?'Salir de edición':'Editar supuestos';
+  $('mode').setAttribute('aria-pressed',editing);
+  document.body.classList.toggle('editando',editing);
+  document.title=(id?names[id]+' · ':'')+sections[page]+' · ATÅL Collection';
   $('filters').innerHTML=`<div class="row"><div class="seg">${Object.entries(markets).map(([k,v])=>btn(v,'market',k,k===db.market?'on':'')).join('')}</div>
-  ${sel('year',Object.fromEntries(Array.from({length:10},(_,i)=>[i,'Año '+(i+1)])),db.year)}</div><div class="row"><small>Configuración</small>${sel('preset',Object.fromEntries([...Object.keys(presets),'Personalizada'].map(x=>[x,x])),preset())}</div>`;
+  ${sel('year',Object.fromEntries(Array.from({length:10},(_,i)=>[i,'Año '+(i+1)])),db.year)}</div><div class="row">${editing?'<span class="tag aviso">Modo edición · los cambios se guardan en este navegador</span>':''}<small>Configuración</small>${sel('preset',Object.fromEntries([...Object.keys(presets),'Personalizada'].map(x=>[x,x])),preset())}</div>`;
   app.innerHTML=page==='propiedades'?(id?propertyView():catalogView()):page==='plataforma'?platform():page==='decisiones'?decisions():summary();
+  lastView=location.hash.slice(1)||'resumen';
+  restore(state);
 }
 const photo=(key,i=0)=>`<button class="photo" data-act="photo" data-arg="${key}"><img alt="${esc(props[key].photos[i].alt)}" src="${props[key].photos[i].src}"><span>${names[key]} &nbsp; ↗</span></button>`;
 function kpis(r){
@@ -457,7 +477,7 @@ function platform(){
  const separate=sum(r.models,m=>m.series.filter(x=>x.m>=r.first+db.year*12&&x.m<r.first+12*(db.year+1)).length*base);
  return `<div class="split"><h1>Plataforma</h1>${btn('Estructura central','editor','central')}</div>
  <p>El mes 1 corresponde a ${monthName(r.first)}. Los corredores abren juntos en el mes 1. Elige la versión escalonada o cambia cada mes de apertura del 1 al 120.</p>
- <div class="picks">${cat.map(p=>`<div class="pick"><label><input type="checkbox" data-site="${p.id}" ${db.sites[p.id]?'checked':''}>${p.short}</label><input type="number" min="1" max="120" step="1" aria-label="Mes de apertura de ${p.short}" data-month="${p.id}" value="${db.sites[p.id]||1}" ${db.sites[p.id]?'':'disabled'}></div>`).join('')}</div>
+ <div class="picks">${cat.map(p=>`<div class="pick"><label><input type="checkbox" data-site="${p.id}" ${db.sites[p.id]?'checked':''}>${p.short}</label><label class="mes">Mes<input type="number" min="1" max="120" step="1" aria-label="Mes de apertura de ${p.short}" data-month="${p.id}" value="${db.sites[p.id]||1}" ${db.sites[p.id]?'':'disabled'}></label></div>`).join('')}</div>
  ${warn(r)}${kpis(r)}
  ${decade(r)}<section class="panel"><div class="split"><h2>Caja acumulada</h2><h2>${signed(r.total)}</h2></div>${plot(r)}
  ${note('Reactivación y garantías por '+money(r.activation)+'. Ahorro central estimado frente a estructuras independientes en el año '+(db.year+1)+' de '+money(separate-a.central)+'.')}</section>
@@ -674,7 +694,9 @@ function dataMenu(){
  ${btn('Descargar copia HTML','download','','')}<h3 class="sub">Respaldo de supuestos</h3>
  <div class="bar">${btn('Exportar JSON','export')}${editing?btn('Importar JSON v21','import'):''}</div>
  <p>Los cambios se guardan en este navegador. Cada archivo descargado conserva una instantánea independiente. El modo ejecutivo evita cambios accidentales. Quien reciba el archivo podrá consultar y editar sus datos.</p>
- ${btn('Método y supuestos','method')}</div>`);
+ <h3 class="sub">Volver al punto de partida</h3><p>Recupera los supuestos originales de la v21 y borra los cambios guardados en este navegador. Exporta antes un JSON si quieres conservarlos.</p>
+ ${btn('Restablecer supuestos originales','reset')}
+ <div class="bar">${btn('Método y supuestos','method')}</div></div>`);
 }
 function methods(){
  modal('Método y supuestos',`<div class="drawerbody">
@@ -798,6 +820,11 @@ document.addEventListener('click',e=>{
   case 'download':download(true);break;
   case 'export':download(false);break;
   case 'import':$('import').click();break;
+  case 'skip':e.preventDefault();app.focus();break;
+  case 'reset':
+   if(arg!=='ok'){b.dataset.arg='ok';b.textContent='Confirmar: borrar mis cambios';b.classList.remove('quiet');break}
+   db=copy(initial);thresholds.clear();try{localStorage.removeItem(storageKey)}catch{}
+   render();drawer.close();message('Supuestos originales restablecidos.');break;
   case 'sort':ascending=sortKey===arg?!ascending:arg!=='cash';sortKey=arg;render();break;
   case 'rent':focus=arg;go('decisiones/renta');break;
   case 'pair':[db.anchor,db.second]=arg.split('/');db.delay=Number(arg.split('/')[2]||0);save();go('decisiones/segunda');break;
@@ -805,5 +832,6 @@ document.addEventListener('click',e=>{
   case 'stress':stress=arg==='clear'?{}:Object.fromEntries(Object.entries(sliders).map(([key,a])=>[key,a[2]]));render();break;
  }
 });
+drawer.addEventListener('click',e=>{if(e.target===drawer)drawer.close()});
 window.addEventListener('hashchange',()=>{drawer.close();window.scrollTo(0,0);render()});
 render();
