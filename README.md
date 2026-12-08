@@ -58,7 +58,7 @@ El proyecto parte del archivo único `ATAL_Collection_v21.html`. Se separó en c
 Dos diferencias respecto al archivo único:
 
 - La "copia HTML" del menú Datos ya no es autosuficiente: guarda los supuestos, pero carga estilos, fotos y código desde el sitio publicado.
-- `css/estilos.css` y `js/app.js` conservan el formato compacto del original.
+- `js/app.js` conserva el formato compacto del original.
 
 ## Licencias
 
@@ -66,5 +66,5 @@ La tipografía Galano Grotesque y las fotos de las propiedades se usan con licen
 
 ## Pendientes
 
-- Dar formato legible a `css/estilos.css` y dividir `js/app.js` por módulos (modelo, vistas, formularios).
+- Dividir `js/app.js` por módulos (modelo, vistas, formularios).
 - Documentar aquí el contexto de negocio conforme se vaya definiendo.

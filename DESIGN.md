@@ -16,21 +16,21 @@ Hospitalidad de hacienda yucateca llevada a un documento financiero: papel cáli
 | --- | --- | --- |
 | `--paper` | `#f4f0ec` | Fondo de página y de cajones |
 | `--card` | `#f4f0ec` | Reservado; hoy igual al papel |
-| superficie | `#fffdf9` | Paneles, tarjetas, tablas y campos |
+| `--surface` | `#fffdf9` | Paneles, tarjetas, tablas y campos |
 | `--ink` | `#392d26` | Texto principal |
 | `--dim` | `#765f51` | Texto secundario, notas y encabezados de tabla |
 | `--brown` | `#834b2a` | Acción primaria, enlaces, pestaña activa y filas destacadas |
 | `--sand` | `#c6a68d` | Subrayados, bordes de llamada y series secundarias |
 | `--line` | `#ded0c3` | Bordes y divisores |
 | `--soft` | `#eae2da` | Encabezados de tabla, etiquetas y fondos de barra |
-| positivo | `#485c40` | Cifras a favor (`.good`) |
-| negativo | `#9b3e26` | Déficit y alertas (`.bad`) |
+| `--good` | `#485c40` | Cifras a favor (`.good`) |
+| `--bad` | `#9b3e26` | Déficit y alertas (`.bad`) |
 
 Reglas:
 
 - El café (`--brown`) marca una sola cosa por zona: la acción o el dato que importa.
 - Verde y rojo se usan solo para signo de cifras y alertas, nunca como decoración.
-- La superficie `#fffdf9` se repite escrita a mano en el CSS. Pendiente: convertirla en `--surface`.
+- El indicador principal de cada fila (`.metric.principal`, hoy la caja anual) es el único que va en café.
 
 ## Tipografía
 
@@ -60,15 +60,15 @@ No hay escala de espaciado formal: los valores (7, 12, 13, 16, 20, 23, 28px) est
 | Componente | Clase | Para qué |
 | --- | --- | --- |
 | Encabezado | `header .top`, `.brand`, `nav` | Logotipo, cuatro secciones y acciones |
-| Filtros | `.filters`, `.seg`, `select` | Escenario, año y configuración de sedes |
+| Filtros | `.filters`, `.seg`, `select` | Escenario, año y configuración de sedes; fijos arriba en escritorio |
 | Hero | `.hero`, `.story`, `.photo` | Texto y foto en dos columnas |
-| Indicadores | `.metrics`, `.metric` | Fila de cifras clave |
+| Indicadores | `.metrics`, `.metric`, `.metric.principal` | Fila de cifras clave; una sola lleva `.principal` |
 | Panel | `.panel`, `details` | Bloque de contenido; `details` para lo desplegable |
 | Tarjeta | `.cards`, `.card` | Catálogo de propiedades |
-| Tabla | `.scroll table` | Primera columna fija; fila destacada con `.em` |
+| Tabla | `.scroll table` | Siempre sobre superficie, con borde fuera de un panel; primera columna fija; fila destacada con `.em` |
 | Pestañas | `.tabs` | Vistas dentro de una ficha o de Decisiones |
 | Llamada | `.call`, `.call.bad` | Conclusión o alerta |
-| Gráficas | `.trend`, `.months`, `.plot` | Barras por año, uso de inventario y línea de caja |
+| Gráficas | `.trend`, `.key`, `.months`, `.plot` | Barras por año con leyenda de color, uso de inventario y línea de caja sin puntos (aparecen al pasar el cursor) |
 | Cajón | `dialog`, `.drawerhead`, `.drawerbody`, `.drawerfoot` | Formularios y detalle, anclado a la derecha |
 | Aviso | `#toast` | Confirmación breve abajo al centro |
 | Formulario | `.fields`, `.picks`, `.pick` | Campos en dos columnas |
@@ -90,7 +90,7 @@ Antes de crear un componente, revisa si alguno de estos ya resuelve el caso.
 
 ## Movimiento
 
-Hoy no hay animaciones. Si se agregan, deben responder a una acción del usuario (abrir el cajón, cambiar de año), durar menos de 250 ms y desactivarse con `prefers-reduced-motion`.
+La única animación es la entrada del cajón (180 ms desde la derecha), que se desactiva con movimiento reducido. Las que se agreguen deben responder a una acción del usuario (abrir el cajón, cambiar de año), durar menos de 250 ms y desactivarse con `prefers-reduced-motion`.
 
 ## Voz
 
@@ -98,7 +98,5 @@ Español de México, frases cortas y verbos concretos. Las cifras llevan moneda 
 
 ## Pendientes del sistema
 
-- Crear `--surface` y los tokens de positivo y negativo.
 - Definir escala de espaciado y de radios.
 - Comprobar contraste de `--dim` sobre `--soft` en encabezados de tabla.
-- Dar formato legible a `css/estilos.css`.

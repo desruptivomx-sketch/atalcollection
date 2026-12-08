@@ -314,7 +314,7 @@ const btn=(label,act,arg='',cls='quiet')=>`<button type="button" class="${cls}" 
 const link=(name,r)=>`<a href="#${r}">${name}</a>`;
 const sel=(key,options,v)=>`<select aria-label="${key}" data-control="${key}">${Object.entries(options).map(([k,t])=>`<option value="${esc(k)}" ${k===String(v)?'selected':''}>${esc(t)}</option>`).join('')}</select>`;
 const table=(cols,rows)=>`<div class="scroll"><table><thead><tr>${cols.map(t=>'<th>'+t+'</th>').join('')}</tr></thead><tbody>${rows.map(row=>`<tr class="${row[0]?.toString().startsWith('*')?'em':''}">${row.map((c,i)=>`<td>${i?c:String(c).replace(/^\*/,'')}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
-const metrics=rows=>`<div class="metrics">${rows.map(([label,value,hint])=>`<div class="metric"><small>${label}</small><strong>${value}</strong>${hint?'<small>'+hint+'</small>':''}</div>`).join('')}</div>`;
+const metrics=rows=>`<div class="metrics">${rows.map(([label,value,hint,key])=>`<div class="metric${key?' principal':''}"><small>${label}</small><strong>${value}</strong>${hint?'<small>'+hint+'</small>':''}</div>`).join('')}</div>`;
 const detail=(label,body,tag='',open=false)=>`<details ${open?'open':''}><summary>${label}${tag?'<span>'+tag+'</span>':''}</summary>${body}</details>`;
 const panel=(title,body)=>`<section class="panel"><h2>${title}</h2>${body}</section>`;
 const note=text=>`<p class="note">${text}</p>`;
@@ -342,7 +342,7 @@ function render(){
 const photo=(key,i=0)=>`<button class="photo" data-act="photo" data-arg="${key}"><img alt="${esc(props[key].photos[i].alt)}" src="${props[key].photos[i].src}"><span>${names[key]} &nbsp; ↗</span></button>`;
 function kpis(r){
  const a=r.years[db.year];
- return metrics([['Ventas anuales',brief(a.revenue)],['GOP',brief(a.gop)],['Margen GOP',pct(a.gop/a.revenue)],['Fondeo máximo',brief(r.funding),monthName(r.peak)],['Caja anual ATÅL',brief(a.earned)],['Recuperación',months(r.recovery),'desde el primer mes']])+note('Horizonte de 10 años en moneda constante. Se supone renovación en iguales condiciones al vencer los plazos modelados.');
+ return metrics([['Ventas anuales',brief(a.revenue)],['GOP',brief(a.gop)],['Margen GOP',pct(a.gop/a.revenue)],['Fondeo máximo',brief(r.funding),monthName(r.peak)],['Caja anual ATÅL',brief(a.earned),'',true],['Recuperación',months(r.recovery),'desde el primer mes']])+note('Horizonte de 10 años en moneda constante. Se supone renovación en iguales condiciones al vencer los plazos modelados.');
 }
 function comparison(a,b,delay,market=db.market){
  const solo=run({[a]:1},market),pair=run({[a]:1,[b]:delay+1},market);
@@ -531,7 +531,7 @@ function decade(r,box=true){
   return [(i===db.year?'*':'')+btn('Año '+(i+1),'jump',i,'link'),t.bodas,t.stays,pct(t.blocked/t.rooms),money(t.revenue),money(t.gop),pct(t.gop/t.revenue),money(t.earned),signed(end.total)];
  });
  const trend=`<div class="trend">${r.years.map((t,i)=>`<button type="button" data-act="jump" data-arg="${i}" class="${i===db.year?'picked':''}" title="Año ${i+1} · Ventas ${money(t.revenue)} · Caja ${money(t.earned)}"><span>${brief(t.revenue)}</span><i><b style="height:${100*t.revenue/top}%"></b><em class="${t.earned<0?'loss':''}" style="height:${100*Math.abs(t.earned)/top}%"></em></i>A${i+1}</button>`).join('')}</div>`;
- const body=`<div class="split"><span class="eyebrow">MXN · Año 1 al 10</span><span class="key">Ventas &nbsp; / &nbsp; Caja anual &nbsp; / &nbsp; Déficit</span></div>${trend}
+ const body=`<div class="split"><span class="eyebrow">MXN · Año 1 al 10</span><span class="key"><i></i>Ventas<i class="k-cash"></i>Caja anual<i class="k-loss"></i>Déficit</span></div>${trend}
  ${table(['Periodo','Bodas','Estancias','Ocupación¹','Ventas','GOP','Margen','Caja ATÅL','Saldo acumulado'],lines.concat([['*10 años',all.bodas,all.stays,pct(all.blocked/all.rooms),money(sales),money(all.gop),pct(all.gop/sales),money(cash),signed(r.total)]]))}
  ${note('Selecciona un año para actualizar el portal. ¹ Habitaciones-noche bloqueadas sobre las disponibles, incluidas exclusivas. El saldo acumula flujos desde la preapertura, después de inversión y anticipos retenidos. La caja ATÅL excluye la inversión inicial.')}
  ${detail('Acumulados y necesidad de fondeo',table(['Cierre','Bodas','Estancias','Ventas','GOP','Caja operativa ATÅL','Fondeo máximo a la fecha'],r.years.map((t,i)=>{
